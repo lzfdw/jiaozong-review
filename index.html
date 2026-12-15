@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17344f">
+  <meta name="description" content="杭州萧山技师学院《教育综合》教师招聘笔试备考复习工具：知识点背诵、挖空自测、真题式专项练习、模拟考试、错题本。">
+  <title>教综备考 · 杭州萧山技师学院</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <button class="brand" type="button" data-nav="home" aria-label="返回首页">
+        <span class="brand-mark" aria-hidden="true">教</span>
+        <span class="brand-text">
+          <strong>教综备考</strong>
+          <small>萧山技师学院 · 02 岗</small>
+        </span>
+      </button>
+
+      <nav class="desktop-nav" aria-label="主导航">
+        <button type="button" class="desktop-nav-item is-active" data-nav="home">首页</button>
+        <button type="button" class="desktop-nav-item" data-nav="knowledge">知识清单</button>
+        <button type="button" class="desktop-nav-item" data-nav="practice">刷题演练</button>
+        <button type="button" class="desktop-nav-item" data-nav="wrong">错题本</button>
+        <button type="button" class="desktop-nav-item" data-nav="me">我的</button>
+      </nav>
+
+      <button class="icon-button theme-toggle" type="button" data-action="theme" aria-label="切换深浅色主题" title="切换深浅色主题">
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="main" tabindex="-1">
+    <div class="app-loading">
+      <div class="loading-seal">教</div>
+      <p>正在整理你的复习清单…</p>
+    </div>
+  </main>
+
+  <nav class="tabbar" aria-label="底部导航">
+    <button type="button" class="tab-item is-active" data-nav="home">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+      <span>首页</span>
+    </button>
+    <button type="button" class="tab-item" data-nav="knowledge">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5Z"/><path d="M4 5.5v16"/><path d="M8 7h8M8 11h8"/></svg>
+      <span>知识</span>
+    </button>
+    <button type="button" class="tab-item" data-nav="practice">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/><path d="M14 20h6"/></svg>
+      <span>刷题</span>
+    </button>
+    <button type="button" class="tab-item" data-nav="wrong">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5Z"/><path d="M8 11h8M8 15h5"/><path d="M15.5 3v4H20"/></svg>
+      <span>错题</span>
+    </button>
+    <button type="button" class="tab-item" data-nav="me">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+      <span>我的</span>
+    </button>
+  </nav>
+
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+  <div id="modal-root"></div>
+
+  <noscript>
+    <div class="noscript">本复习工具需要启用 JavaScript 才能使用。</div>
+  </noscript>
+
+  <script src="data/knowledge.js"></script>
+  <script src="data/papers.js"></script>
+  <script src="data/bank/module-2.js"></script>
+  <script src="data/bank/module-3a.js"></script>
+  <script src="data/bank/module-3b.js"></script>
+  <script src="data/bank/module-4.js"></script>
+  <script src="data/bank/module-5.js"></script>
+  <script src="data/bank/module-6.js"></script>
+  <script src="data/bank/module-7a.js"></script>
+  <script src="data/bank/module-7b.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

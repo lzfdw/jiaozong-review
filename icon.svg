@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="教综备考">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f4362"/>
+      <stop offset="0.55" stop-color="#153247"/>
+      <stop offset="1" stop-color="#0c2132"/>
+    </linearGradient>
+    <linearGradient id="seal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dd9156"/>
+      <stop offset="1" stop-color="#b35a32"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#05131f" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="418" cy="88" r="150" fill="#e0a35a" opacity="0.13"/>
+  <circle cx="70" cy="438" r="160" fill="#e0a35a" opacity="0.08"/>
+  <g filter="url(#shadow)">
+    <rect x="138" y="118" width="236" height="276" rx="58" fill="url(#seal)"/>
+    <rect x="150" y="130" width="212" height="252" rx="48" fill="none" stroke="#ffe8c9" stroke-opacity="0.35" stroke-width="5"/>
+    <text x="256" y="311" text-anchor="middle" font-family="Songti SC, STSong, SimSun, serif" font-size="176" font-weight="700" fill="#fff6e6">教</text>
+  </g>
+  <path d="M106 430h300" stroke="#f2c47e" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
+  <path d="M150 462h212" stroke="#f2c47e" stroke-width="5" stroke-linecap="round" opacity="0.28"/>
+</svg>

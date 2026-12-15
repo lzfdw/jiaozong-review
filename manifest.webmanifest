@@ -1,0 +1,27 @@
+{
+  "name": "教综备考 · 杭州萧山技师学院",
+  "short_name": "教综备考",
+  "description": "杭州萧山技师学院《教育综合》教师招聘笔试备考工具：知识清单、挖空背诵、客观题练习、模拟考试与错题本。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#17344f",
+  "background_color": "#f5f1e8",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
