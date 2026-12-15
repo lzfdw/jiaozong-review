@@ -3073,6 +3073,144 @@ body.quiz-active .main {
   white-space: nowrap;
 }
 
+.sync-card {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.sync-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.sync-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 13px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.sync-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.sync-title-wrap strong {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.sync-account {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sync-desc {
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.sync-meta {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sync-note {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+
+.sync-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0 0 15px;
+  padding-left: 20px;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.sync-steps code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--track);
+  color: var(--primary);
+  font-size: 11px;
+}
+
+.sync-link {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.sync-field {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.sync-token-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.sync-token-input:focus {
+  border-color: rgba(194, 123, 48, .55);
+  box-shadow: 0 0 0 3px rgba(194, 123, 48, .12);
+}
+
+.sync-setup-status {
+  min-height: 18px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.sync-setup-status.is-error {
+  color: var(--danger);
+}
+
 .settings-card {
   border: 1px solid var(--line);
   border-radius: 20px;
