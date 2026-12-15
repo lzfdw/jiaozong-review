@@ -900,7 +900,7 @@
         '<div class="sync-actions">' +
           '<button type="button" class="btn btn-primary btn-sm" data-action="sync-setup">' + icon('cloud', 'icon-sm') + '连接 GitHub 同步</button>' +
         '</div>' +
-        '<div class="sync-note">需要一次性生成并粘贴 GitHub 令牌（只授予 gist 权限）；电脑和手机用同一个令牌各连接一次，之后自动同步。</div>' +
+        '<div class="sync-note">需要一次性生成并粘贴 GitHub 令牌（只授予 gist 权限）；电脑和手机用同一个 GitHub 账号各连接一次，之后自动同步。</div>' +
       '</div>';
   }
 
@@ -913,7 +913,7 @@
         '<ol class="sync-steps">' +
           '<li>' + link + '，登录后选择 <strong>Classic token</strong>。</li>' +
           '<li>只需要勾选 <code>gist</code> 权限，然后点击生成并复制令牌。</li>' +
-          '<li>把令牌粘贴到下面。电脑和手机使用同一个令牌各操作一次，之后就会自动同步。</li>' +
+          '<li>把令牌粘贴到下面。电脑和手机使用同一个 GitHub 账号各操作一次（可以各自生成令牌），之后就会自动同步。</li>' +
         '</ol>' +
         '<label class="sync-field" for="sync-token-input">GitHub 令牌</label>' +
         '<input id="sync-token-input" class="sync-token-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴以 ghp_ 开头的令牌">' +
@@ -1011,7 +1011,7 @@
     if (!syncConfig.token && !syncConfig.enabled && !syncConfig.gistId) return;
     confirmDialog({
       title: '断开云同步？',
-      message: '只会断开当前设备的云同步，不会删除本机和 GitHub Gist 上的数据；以后用同一令牌可以重新连接。',
+      message: '只会断开当前设备的云同步，不会删除本机和 GitHub Gist 上的数据；以后用该 GitHub 账号的令牌可以重新连接。',
       confirmText: '断开同步',
       cancelText: '取消'
     }).then(function (ok) {
