@@ -2036,7 +2036,7 @@
             '<button type="button" class="start-card tone-gold" data-action="real-practice">' +
               '<span class="start-icon">' + icon('flag') + '</span>' +
               '<span class="start-title">各地真题</span>' +
-              '<span class="start-desc">共 ' + realQuestions.length + ' 道，来自河南、江西、安徽、吉林等地特岗考试公开考题整理；每题标注原文出处，随机 20 题。</span>' +
+              '<span class="start-desc">共 ' + realQuestions.length + ' 道，来自河南、江西、安徽、吉林、广东等地教师招聘/特岗考试公开考题整理；每题标注原文出处，随机 20 题。</span>' +
               '<span class="start-foot">开始真题练习 ' + icon('arrow-right', 'icon-sm') + '</span>' +
             '</button>' +
             '<button type="button" class="start-card tone-blue" data-action="random-practice">' +
