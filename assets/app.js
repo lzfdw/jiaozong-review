@@ -1766,7 +1766,7 @@
     const bestText = best
       ? '最佳 <b>' + formatScore(best.totalScore) + '</b> 分'
       : '尚未整卷作答';
-    const number = paper.shortTitle === '模拟卷' ? '模' : (String(paper.shortTitle || '').replace(/[^一二三123]/g, '') || '卷');
+    const number = paper.shortTitle === '模拟卷' ? '模' : (String(paper.shortTitle || '').replace(/[^一二三四五六七八九十1234567890]/g, '') || '卷');
     return '' +
       '<article class="paper-card' + (isMock ? ' is-mock' : '') + '">' +
         '<div class="paper-head">' +
