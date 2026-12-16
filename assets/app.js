@@ -380,13 +380,13 @@
 
   const BANK_PAPER = {
     id: 'bank',
-    title: '全覆盖章节题库',
-    shortTitle: '全覆盖',
+    title: '五模块章节题库',
+    shortTitle: '章节',
     kind: '章节题库'
   };
   const BANK_SECTION = {
     id: 'bank',
-    name: '章节全覆盖',
+    name: '五模块章节',
     type: 'single',
     perScore: 1
   };
@@ -1163,10 +1163,14 @@
     let covered = 0;
     let total = 0;
     let chaptersCovered = 0;
+    let chaptersTotal = 0;
     Object.keys(CHAPTER_MAP).forEach(function (id) {
-      const chapter = CHAPTER_MAP[id].chapter;
+      const entry = CHAPTER_MAP[id];
+      if (String(entry.module.id) === '7') return;
+      const chapter = entry.chapter;
       const set = coverage[id] || new Set();
       let any = false;
+      chaptersTotal += 1;
       (chapter.points || []).forEach(function (_, idx) {
         total += 1;
         if (set.has(idx)) {
@@ -1180,7 +1184,7 @@
       covered: covered,
       total: total,
       chaptersCovered: chaptersCovered,
-      chaptersTotal: Object.keys(CHAPTER_MAP).length
+      chaptersTotal: chaptersTotal
     };
   }
 
@@ -1666,7 +1670,7 @@
             '<button type="button" class="quick-card tone-blue" data-action="random-practice">' +
               '<span class="quick-icon">' + icon('play') + '</span>' +
               '<span class="quick-title">随机 20 题</span>' +
-              '<span class="quick-desc">全题库抽取（含章节全覆盖题），立即判题</span>' +
+              '<span class="quick-desc">全题库抽取（含五模块章节题），立即判题</span>' +
             '</button>' +
             '<button type="button" class="quick-card tone-gold" data-action="mock-exam">' +
               '<span class="quick-icon">' + icon('timer') + '</span>' +
@@ -1735,7 +1739,7 @@
           '</div>' +
         '</section>' +
 
-        '<div class="footnote">知识清单与题目均整理自本地备考资料，含 ' + PAPERS.length + ' 套卷与 ' + BANK_QUESTIONS.length + ' 道全覆盖章节题，共 ' + ALL_OBJECTIVE.length + ' 道客观题。' +
+        '<div class="footnote">知识清单与题目均整理自本地备考资料，含 ' + PAPERS.length + ' 套卷与 ' + BANK_QUESTIONS.length + ' 道五模块章节题，共 ' + ALL_OBJECTIVE.length + ' 道客观题。' +
         '<br>本工具不是官方发布，题目与信息请以正式公告、准考证和试卷为准。</div>' +
       '</div>';
   }
@@ -1978,7 +1982,7 @@
           '<div>' +
             '<div class="eyebrow">Practice</div>' +
             '<h1>刷题演练</h1>' +
-            '<p>共 ' + ALL_OBJECTIVE.length + ' 道客观题，来自 ' + PAPERS.length + ' 套卷与全覆盖章节题库</p>' +
+            '<p>共 ' + ALL_OBJECTIVE.length + ' 道客观题，来自 ' + PAPERS.length + ' 套卷与五模块章节题库</p>' +
           '</div>' +
         '</div>' +
         '<section class="practice-banner">' +
@@ -2000,8 +2004,8 @@
           '<div class="start-grid">' +
             '<button type="button" class="start-card tone-purple" data-action="bank-practice">' +
               '<span class="start-icon">' + icon('layers') + '</span>' +
-              '<span class="start-title">全覆盖章节题</span>' +
-              '<span class="start-desc">新增 ' + BANK_QUESTIONS.length + ' 道，覆盖 ' + bankCoverage.chaptersCovered + ' / ' + bankCoverage.chaptersTotal + ' 章、' + bankCoverage.covered + ' / ' + bankCoverage.total + ' 个知识点；随机 30 题检验掌握度。</span>' +
+              '<span class="start-title">五模块章节题</span>' +
+              '<span class="start-desc">共 ' + BANK_QUESTIONS.length + ' 道，覆盖客观题五模块 ' + bankCoverage.chaptersCovered + ' / ' + bankCoverage.chaptersTotal + ' 章、' + bankCoverage.covered + ' / ' + bankCoverage.total + ' 个知识点；随机 30 题检验掌握度。</span>' +
               '<span class="start-foot">开始覆盖练习 ' + icon('arrow-right', 'icon-sm') + '</span>' +
             '</button>' +
             '<button type="button" class="start-card tone-blue" data-action="random-practice">' +
@@ -2038,10 +2042,10 @@
 
         '<section class="section">' +
           '<div class="section-head">' +
-            '<div><h2 class="section-title">按模块练习</h2><p class="section-sub">每个模块随机 15 题，补最短的那块板</p></div>' +
+            '<div><h2 class="section-title">按模块练习</h2><p class="section-sub">五个客观题模块各随机 15 题，补最短的那块板</p></div>' +
           '</div>' +
           '<div class="topic-list">' +
-            MODULES.map(function (mod) {
+            MODULES.filter(function (mod) { return String(mod.id) !== '7'; }).map(function (mod) {
               const id = String(mod.id);
               const ms = getModuleQuestionStats(id);
               const tone = MODULE_TONES[id] || 'blue';
@@ -2248,7 +2252,7 @@
       '</div>';
     }).join('');
 
-    const moduleStats = MODULES.map(function (mod) {
+    const moduleStats = MODULES.filter(function (mod) { return String(mod.id) !== '7'; }).map(function (mod) {
       const id = String(mod.id);
       const ms = getModuleQuestionStats(id);
       const accuracy = ms.accuracy == null ? 0 : ms.accuracy;
@@ -2295,7 +2299,7 @@
         '</section>' +
 
         '<section class="section">' +
-          '<div class="section-head"><div><h2 class="section-title">各模块正确率</h2><p class="section-sub">正确率低且题量大的模块，优先补</p></div></div>' +
+          '<div class="section-head"><div><h2 class="section-title">五模块正确率</h2><p class="section-sub">正确率低且题量大的模块，优先补</p></div></div>' +
           '<div class="module-stats">' + moduleStats + '</div>' +
         '</section>' +
 
@@ -2338,7 +2342,7 @@
 
         '<div class="about-card">' +
           '<strong>关于题目</strong>' +
-          '共 ' + PAPERS.length + ' 套卷与 ' + BANK_QUESTIONS.length + ' 道全覆盖章节题，合计 ' + ALL_QUESTIONS.length + ' 道题（其中客观题 ' + ALL_OBJECTIVE.length + ' 道），题目与解析来自本地《教育综合》自编资料。' +
+          '共 ' + PAPERS.length + ' 套卷与 ' + BANK_QUESTIONS.length + ' 道五模块章节题，合计 ' + ALL_QUESTIONS.length + ' 道题（其中客观题 ' + ALL_OBJECTIVE.length + ' 道），题目与解析来自本地《教育综合》自编资料。' +
           '本工具不是官方发布，考试信息与题型以正式公告、准考证和试卷为准。' +
         '</div>' +
         '<div class="about-card">' +
@@ -2458,11 +2462,11 @@
       return;
     }
     const questions = pickQuestions(BANK_QUESTIONS, Math.min(30, BANK_QUESTIONS.length));
-    startPracticeSet(questions, '全覆盖章节练习', '共 ' + questions.length + ' 题 · 覆盖全部考点', {
+    startPracticeSet(questions, '五模块章节练习', '共 ' + questions.length + ' 题 · 覆盖五模块考点', {
       kind: 'set',
       ids: questions.map(function (q) { return q.id; }),
-      title: '全覆盖章节练习',
-      subtitle: '共 ' + questions.length + ' 题 · 覆盖全部考点'
+      title: '五模块章节练习',
+      subtitle: '共 ' + questions.length + ' 题 · 覆盖五模块考点'
     });
   }
 
