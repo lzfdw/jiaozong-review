@@ -3918,6 +3918,33 @@ body.quiz-active .toast-root {
   }
 }
 
+.question-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  background: var(--card-2);
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.question-source a,
+.review-explanation a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.question-source .badge {
+  flex: 0 0 auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

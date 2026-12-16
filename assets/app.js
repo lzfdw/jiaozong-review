@@ -309,6 +309,8 @@
       material: q.material != null ? String(q.material) : '',
       prompts: prompts,
       covers: Array.isArray(q.covers) ? q.covers.slice() : [],
+      source: q.source != null ? String(q.source) : '',
+      sourceUrl: q.sourceUrl != null ? String(q.sourceUrl) : '',
       score: Number(q.score != null ? q.score : (section.perScore != null ? section.perScore : 1)) || 1,
       paperId: String(paper.id),
       paperTitle: paper.title,
@@ -317,6 +319,24 @@
       sectionName: section.name || '',
       sectionType: String(type)
     };
+  }
+
+  function safeSourceUrl(url) {
+    const text = String(url || '').trim();
+    return /^https?:\/\//i.test(text) ? text : '';
+  }
+
+  function renderSourceLink(question) {
+    if (!question || !question.source) return '';
+    const label = esc(String(question.source));
+    const url = safeSourceUrl(question.sourceUrl);
+    if (!url) return label;
+    return '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+  }
+
+  function renderSourceBlock(question) {
+    if (!question || !question.source) return '';
+    return '<div class="question-source"><span class="badge gold">真题</span><span>来源：' + renderSourceLink(question) + '</span></div>';
   }
 
   const PAPERS = RAW_PAPERS.map(function (raw, pidx) {
@@ -1544,6 +1564,10 @@
     return ALL_OBJECTIVE.filter(function (q) { return String(q.tag) === String(tag); });
   }
 
+  function getRealExamQuestions() {
+    return BANK_QUESTIONS.filter(function (q) { return !!q.source; });
+  }
+
   function getQuestionSourceLabel(question) {
     if (!question) return '';
     return moduleNameForTag(question.tag);
@@ -1670,7 +1694,7 @@
             '<button type="button" class="quick-card tone-blue" data-action="random-practice">' +
               '<span class="quick-icon">' + icon('play') + '</span>' +
               '<span class="quick-title">随机 20 题</span>' +
-              '<span class="quick-desc">全题库抽取（含五模块章节题），立即判题</span>' +
+              '<span class="quick-desc">全题库抽取（含章节题与各地真题），立即判题</span>' +
             '</button>' +
             '<button type="button" class="quick-card tone-gold" data-action="mock-exam">' +
               '<span class="quick-icon">' + icon('timer') + '</span>' +
@@ -1739,7 +1763,7 @@
           '</div>' +
         '</section>' +
 
-        '<div class="footnote">知识清单与题目均整理自本地备考资料，含 ' + PAPERS.length + ' 套卷与 ' + BANK_QUESTIONS.length + ' 道五模块章节题，共 ' + ALL_OBJECTIVE.length + ' 道客观题。' +
+        '<div class="footnote">知识清单与题目整理自本地备考资料及公开的各地教师招聘/特岗考试考题整理，含 ' + PAPERS.length + ' 套卷与 ' + BANK_QUESTIONS.length + ' 道章节题（其中 ' + getRealExamQuestions().length + ' 道各地真题），共 ' + ALL_OBJECTIVE.length + ' 道客观题；真题均标注出处。' +
         '<br>本工具不是官方发布，题目与信息请以正式公告、准考证和试卷为准。</div>' +
       '</div>';
   }
@@ -1970,6 +1994,7 @@
     const wrongList = getWrongQuestions();
     const wrongObjective = wrongList.filter(function (item) { return isObjectiveType(item.question.type); });
     const bankCoverage = getBankCoverage();
+    const realQuestions = getRealExamQuestions();
     const typeCounts = {
       judge: ALL_OBJECTIVE.filter(function (q) { return q.type === 'judge'; }).length,
       single: ALL_OBJECTIVE.filter(function (q) { return q.type === 'single'; }).length,
@@ -1982,7 +2007,7 @@
           '<div>' +
             '<div class="eyebrow">Practice</div>' +
             '<h1>刷题演练</h1>' +
-            '<p>共 ' + ALL_OBJECTIVE.length + ' 道客观题，来自 ' + PAPERS.length + ' 套卷与五模块章节题库</p>' +
+            '<p>共 ' + ALL_OBJECTIVE.length + ' 道客观题，来自 ' + PAPERS.length + ' 套卷、' + BANK_QUESTIONS.length + ' 道章节题与 ' + realQuestions.length + ' 道标注出处的各地真题</p>' +
           '</div>' +
         '</div>' +
         '<section class="practice-banner">' +
@@ -2005,8 +2030,14 @@
             '<button type="button" class="start-card tone-purple" data-action="bank-practice">' +
               '<span class="start-icon">' + icon('layers') + '</span>' +
               '<span class="start-title">五模块章节题</span>' +
-              '<span class="start-desc">共 ' + BANK_QUESTIONS.length + ' 道，覆盖客观题五模块 ' + bankCoverage.chaptersCovered + ' / ' + bankCoverage.chaptersTotal + ' 章、' + bankCoverage.covered + ' / ' + bankCoverage.total + ' 个知识点；随机 30 题检验掌握度。</span>' +
+              '<span class="start-desc">共 ' + BANK_QUESTIONS.length + ' 道，覆盖客观题五模块 ' + bankCoverage.chaptersCovered + ' / ' + bankCoverage.chaptersTotal + ' 章、' + bankCoverage.covered + ' / ' + bankCoverage.total + ' 个知识点，含 ' + realQuestions.length + ' 道标注出处的各地真题；随机 30 题检验掌握度。</span>' +
               '<span class="start-foot">开始覆盖练习 ' + icon('arrow-right', 'icon-sm') + '</span>' +
+            '</button>' +
+            '<button type="button" class="start-card tone-gold" data-action="real-practice">' +
+              '<span class="start-icon">' + icon('flag') + '</span>' +
+              '<span class="start-title">各地真题</span>' +
+              '<span class="start-desc">共 ' + realQuestions.length + ' 道，来自河南、江西、安徽、吉林等地特岗考试公开考题整理；每题标注原文出处，随机 20 题。</span>' +
+              '<span class="start-foot">开始真题练习 ' + icon('arrow-right', 'icon-sm') + '</span>' +
             '</button>' +
             '<button type="button" class="start-card tone-blue" data-action="random-practice">' +
               '<span class="start-icon">' + icon('play') + '</span>' +
@@ -2097,6 +2128,9 @@
       : '';
 
     const bodyParts = [];
+    if (question.source) {
+      bodyParts.push('<div class="review-explanation"><strong>来源：</strong>' + renderSourceLink(question) + '</div>');
+    }
     if (question.material) {
       bodyParts.push('<div class="review-explanation"><strong>材料：</strong>' + nl2br(question.material) + '</div>');
     }
@@ -2127,6 +2161,7 @@
           '<div class="review-head">' +
             '<span class="badge">' + esc(question.typeLabel || TYPE_LABEL[question.type] || '') + '</span>' +
             '<span class="badge gray">' + esc(moduleNameForTag(question.tag)) + ' · ' + esc(tagText) + '</span>' +
+            (question.source ? '<span class="badge gold">真题</span>' : '') +
             (question.paperShortTitle ? '<span class="badge gold">' + esc(question.paperShortTitle) + '</span>' : '') +
             countBadge +
           '</div>' +
@@ -2342,7 +2377,7 @@
 
         '<div class="about-card">' +
           '<strong>关于题目</strong>' +
-          '共 ' + PAPERS.length + ' 套卷与 ' + BANK_QUESTIONS.length + ' 道五模块章节题，合计 ' + ALL_QUESTIONS.length + ' 道题（其中客观题 ' + ALL_OBJECTIVE.length + ' 道），题目与解析来自本地《教育综合》自编资料。' +
+          '共 ' + PAPERS.length + ' 套卷与 ' + BANK_QUESTIONS.length + ' 道章节题（其中 ' + getRealExamQuestions().length + ' 道各地真题），合计 ' + ALL_QUESTIONS.length + ' 道题（其中客观题 ' + ALL_OBJECTIVE.length + ' 道）；题目与解析来自本地《教育综合》自编资料及公开的各地教师招聘/特岗考试考题整理，真题均标注出处。' +
           '本工具不是官方发布，考试信息与题型以正式公告、准考证和试卷为准。' +
         '</div>' +
         '<div class="about-card">' +
@@ -2467,6 +2502,21 @@
       ids: questions.map(function (q) { return q.id; }),
       title: '五模块章节练习',
       subtitle: '共 ' + questions.length + ' 题 · 覆盖五模块考点'
+    });
+  }
+
+  function startRealPractice() {
+    const pool = getRealExamQuestions();
+    if (!pool.length) {
+      toast('真题还没有加载', 'error');
+      return;
+    }
+    const questions = pickQuestions(pool, Math.min(20, pool.length));
+    startPracticeSet(questions, '各地真题', '共 ' + pool.length + ' 道公开真题 · 随机 20 题 · 每题标注出处', {
+      kind: 'set',
+      ids: questions.map(function (q) { return q.id; }),
+      title: '各地真题',
+      subtitle: '共 ' + pool.length + ' 道公开真题 · 每题标注出处'
     });
   }
 
@@ -2674,6 +2724,7 @@
           '<div class="quiz-context-left">' +
             '<span class="badge">' + esc(q.typeLabel || TYPE_LABEL[q.type] || '') + '</span>' +
             '<span class="badge gray">' + esc(moduleNameForTag(q.tag)) + (q.tag && q.tag !== '综合' ? ' · ' + esc(q.tag) : '') + '</span>' +
+            (q.source ? '<span class="badge gold">真题</span>' : '') +
             '<span class="quiz-index">第 ' + (quiz.index + 1) + ' / ' + total + ' 题</span>' +
             (q.paperShortTitle ? '<span class="quiz-index">· ' + esc(q.paperShortTitle) + '</span>' : '') +
           '</div>' +
@@ -2688,6 +2739,7 @@
           (q.prompts && q.prompts.length
             ? '<div class="question-prompts">' + q.prompts.map(function (p) { return '<div class="question-prompt">' + nl2br(p) + '</div>'; }).join('') + '</div>'
             : '') +
+          renderSourceBlock(q) +
           (isObjectiveType(q.type)
             ? renderOptions(q, quiz, checked)
             : renderSubjectiveArea(q, quiz)) +
@@ -3528,6 +3580,9 @@
         break;
       case 'bank-practice':
         startBankPractice();
+        break;
+      case 'real-practice':
+        startRealPractice();
         break;
       case 'random-review':
         startRandomReview();
