@@ -1,5 +1,5 @@
 /* 教综备考 · 离线缓存 */
-const CACHE_NAME = 'xsjz-jiaozong-v6';
+const CACHE_NAME = 'xsjz-jiaozong-v7';
 const APP_SHELL = [
   './',
   './index.html',

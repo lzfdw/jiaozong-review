@@ -590,10 +590,15 @@
       const bAt = Number(b.lastAt) || 0;
       const later = bAt > aAt ? b : a;
       const fallback = a.lastAnswer != null ? a.lastAnswer : b.lastAnswer;
+      const chosenAnswer = later.lastAnswer != null ? later.lastAnswer : fallback;
+      const question = QUESTION_MAP[id];
+      if (question && chosenAnswer != null && isCorrectAnswer(question, chosenAnswer)) {
+        return;
+      }
       merged.wrong[id] = {
         count: Math.max(Number(a.count) || 0, Number(b.count) || 0),
         lastAt: Math.max(aAt, bAt),
-        lastAnswer: later.lastAnswer != null ? cloneAnswerValue(later.lastAnswer) : cloneAnswerValue(fallback)
+        lastAnswer: cloneAnswerValue(chosenAnswer)
       };
     });
 
@@ -1281,6 +1286,21 @@
       return user !== '' && user === question.answer;
     }
     return String(value == null ? '' : value) === String(question.answer);
+  }
+
+  function pruneStaleWrongEntries() {
+    let changed = false;
+    Object.keys(store.wrong || {}).forEach(function (id) {
+      const question = QUESTION_MAP[id];
+      const entry = store.wrong[id];
+      if (!question || !entry || entry.lastAnswer == null) return;
+      if (isCorrectAnswer(question, entry.lastAnswer)) {
+        delete store.wrong[id];
+        changed = true;
+      }
+    });
+    if (changed) saveStore();
+    return changed;
   }
 
   function answerDisplay(question, value) {
@@ -3388,6 +3408,7 @@
           input.remove();
           if (!ok) return;
           store = normalizeStore(parsed);
+          pruneStaleWrongEntries();
           state.cloze = !!store.settings.cloze;
           state.openChapters.clear();
           state.quiz = null;
@@ -3766,6 +3787,7 @@
       return;
     }
 
+    pruneStaleWrongEntries();
     render();
     handleScroll();
     initSync();
