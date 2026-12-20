@@ -1,5 +1,5 @@
 /* 教综备考 · 离线缓存 */
-const CACHE_NAME = 'xsjz-jiaozong-v11';
+const CACHE_NAME = 'xsjz-jiaozong-v12';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const APP_SHELL = [
   './data/knowledge.js',
   './data/papers.js',
   './data/papers-pedagogy.js',
+  './data/papers-vet.js',
   './data/bank/module-2.js',
   './data/bank/module-2-hard.js',
   './data/bank/module-3a.js',

@@ -1790,7 +1790,12 @@
     const bestText = best
       ? '最佳 <b>' + formatScore(best.totalScore) + '</b> 分'
       : '尚未整卷作答';
-    const number = paper.shortTitle === '模拟卷' ? '模' : (String(paper.shortTitle || '').replace(/[^一二三四五六七八九十1234567890]/g, '') || '卷');
+    const shortTitle = String(paper.shortTitle || '');
+    const number = shortTitle === '模拟卷'
+      ? '模'
+      : (/^模拟/.test(shortTitle)
+        ? '模' + shortTitle.replace(/^模拟/, '').replace(/[^一二三四五六七八九十1234567890]/g, '')
+        : (/^主观/.test(shortTitle) ? '主' : (shortTitle.replace(/[^一二三四五六七八九十1234567890]/g, '') || '卷')));
     return '' +
       '<article class="paper-card' + (isMock ? ' is-mock' : '') + '">' +
         '<div class="paper-head">' +
