@@ -418,6 +418,7 @@
 
   const ALL_QUESTIONS = PAPERS.reduce(function (list, p) { return list.concat(p.questions); }, []).concat(BANK_QUESTIONS);
   const ALL_OBJECTIVE = ALL_QUESTIONS.filter(function (q) { return isObjectiveType(q.type); });
+  const SUBJECTIVE_QUESTIONS = PAPERS.reduce(function (list, p) { return list.concat(p.subjectiveQuestions || []); }, []);
   const QUESTION_MAP = {};
   ALL_QUESTIONS.forEach(function (q) { QUESTION_MAP[q.id] = q; });
 
@@ -1091,6 +1092,10 @@
     openChapters: new Set(),
     cloze: !!store.settings.cloze,
     wrongTab: 'wrong',
+    subjectiveMode: 'list',
+    subjectiveFilter: 'all',
+    subjectiveIndex: 0,
+    subjectiveRevealed: false,
     quiz: null,
     checking: null
   };
@@ -1587,7 +1592,7 @@
 
     const quizActive = !!state.quiz;
     document.body.classList.toggle('quiz-active', quizActive);
-    setActiveNav(quizActive ? '' : state.view);
+    setActiveNav(quizActive ? '' : (state.view === 'subjective' ? 'practice' : state.view));
 
     if (quizActive) {
       renderQuiz(main);
@@ -1597,6 +1602,7 @@
     let html = '';
     if (state.view === 'knowledge') html = renderKnowledge();
     else if (state.view === 'practice') html = renderPracticeHub();
+    else if (state.view === 'subjective') html = renderSubjective();
     else if (state.view === 'wrong') html = renderWrong();
     else if (state.view === 'me') html = renderMe();
     else html = renderHome();
@@ -1722,10 +1728,17 @@
           '<div class="module-grid">' + moduleCards + '</div>' +
           '<button type="button" class="subjective-banner" data-action="open-module" data-module="7">' +
             '<span class="subjective-banner-text">' +
-              '<strong>主观题专项 · 约 40 分</strong>' +
+              '<strong>主观题模板 · 约 40 分</strong>' +
               '<span>简答 / 论述 / 案例的答题框架、万能句与考前清单</span>' +
             '</span>' +
             '<span class="btn btn-soft btn-sm">去背模板 ' + icon('arrow-right', 'icon-sm') + '</span>' +
+          '</button>' +
+          '<button type="button" class="subjective-banner" data-action="subjective-list">' +
+            '<span class="subjective-banner-text">' +
+              '<strong>主观题逐题背诵 · ' + SUBJECTIVE_QUESTIONS.length + ' 题</strong>' +
+              '<span>简答 / 案例 / 论述一题一题背，先回忆再看参考答案与评分要点</span>' +
+            '</span>' +
+            '<span class="btn btn-soft btn-sm">开始逐题背 ' + icon('arrow-right', 'icon-sm') + '</span>' +
           '</button>' +
         '</section>' +
 
@@ -1991,6 +2004,176 @@
   }
 
   /* ---------------------------------------------------------
+     主观题逐题背诵
+     --------------------------------------------------------- */
+
+  function getFilteredSubjective() {
+    return SUBJECTIVE_QUESTIONS.filter(function (q) {
+      return state.subjectiveFilter === 'all' || q.type === state.subjectiveFilter;
+    });
+  }
+
+  function subjectiveListTitle(question) {
+    if (question.type === 'case' && question.material) {
+      const text = String(question.material);
+      return text.length > 90 ? text.slice(0, 90) + '…' : text;
+    }
+    return question.stem || '';
+  }
+
+  function openSubjectiveList() {
+    state.view = 'subjective';
+    state.subjectiveMode = 'list';
+    state.subjectiveRevealed = false;
+    state.quiz = null;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    render();
+  }
+
+  function setSubjectiveFilter(filter) {
+    state.subjectiveFilter = ['all', 'short', 'case', 'essay'].indexOf(filter) >= 0 ? filter : 'all';
+    state.subjectiveMode = 'list';
+    state.subjectiveIndex = 0;
+    state.subjectiveRevealed = false;
+    render();
+  }
+
+  function openSubjectiveQuestion(id) {
+    const list = getFilteredSubjective();
+    const index = list.findIndex(function (q) { return q.id === String(id); });
+    if (index < 0) {
+      state.subjectiveFilter = 'all';
+      state.subjectiveIndex = 0;
+    } else {
+      state.subjectiveIndex = index;
+    }
+    state.view = 'subjective';
+    state.subjectiveMode = 'card';
+    state.subjectiveRevealed = false;
+    state.quiz = null;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    render();
+  }
+
+  function moveSubjective(delta) {
+    const list = getFilteredSubjective();
+    if (!list.length) return;
+    state.subjectiveIndex = Math.max(0, Math.min(list.length - 1, state.subjectiveIndex + delta));
+    state.subjectiveRevealed = false;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    render();
+  }
+
+  function renderFilterChip(filter, label, count) {
+    return '<button type="button" class="chip' + (state.subjectiveFilter === filter ? ' is-active' : '') +
+      '" data-action="subjective-filter" data-filter="' + esc(filter) + '">' + esc(label) +
+      ' <span class="chip-count">' + count + '</span></button>';
+  }
+
+  function renderSubjectiveCard(question, index, list) {
+    const isCase = question.type === 'case';
+    const answerVisible = !!state.subjectiveRevealed;
+    return '' +
+      '<div class="view subjective-view">' +
+        '<div class="page-head">' +
+          '<div>' +
+            '<div class="eyebrow">Subjective</div>' +
+            '<h1>主观题逐题背诵</h1>' +
+            '<p>先在心里或纸上作答，再显示参考答案与评分要点。</p>' +
+          '</div>' +
+          '<div class="subjective-head-actions">' +
+            '<button type="button" class="btn btn-soft btn-sm" data-action="open-module" data-module="7">看 7.11 模板</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" data-action="subjective-list">返回列表</button>' +
+          '</div>' +
+        '</div>' +
+        '<section class="section">' +
+          '<div class="subjective-study">' +
+            '<div class="subjective-study-head">' +
+              '<span class="badge">' + esc(question.typeLabel || TYPE_LABEL[question.type] || '主观题') + '</span>' +
+              '<span class="badge gray">' + esc(question.paperShortTitle || question.paperTitle || '') + '</span>' +
+              '<span class="badge gold">' + formatScore(question.score) + ' 分</span>' +
+              '<span class="quiz-index">第 ' + (index + 1) + ' / ' + list.length + ' 题</span>' +
+            '</div>' +
+            '<div class="question-card">' +
+              (question.material ? '<div class="question-material"><strong>材料</strong><br>' + nl2br(question.material) + '</div>' : '') +
+              (!isCase && question.stem ? '<div class="question-stem">' + nl2br(question.stem) + '</div>' : '') +
+              (question.prompts && question.prompts.length
+                ? '<div class="question-prompts">' + question.prompts.map(function (p) { return '<div class="question-prompt">' + nl2br(p) + '</div>'; }).join('') + '</div>'
+                : '') +
+            '</div>' +
+            '<div class="subjective-study-actions">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="subjective-prev"' + (index === 0 ? ' disabled' : '') + '>' + icon('arrow-left', 'icon-sm') + '上一题</button>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-action="subjective-toggle">' + (answerVisible ? '隐藏参考答案' : '显示参考答案') + '</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="subjective-next"' + (index === list.length - 1 ? ' disabled' : '') + '>下一题' + icon('arrow-right', 'icon-sm') + '</button>' +
+            '</div>' +
+            '<div class="subjective-hint">先自己说一遍或写要点，再点“显示参考答案”对照；不要一上来就看答案。</div>' +
+            (answerVisible
+              ? '<div class="subjective-answer"><div class="subjective-answer-title">参考答案与评分要点</div>' + nl2br(question.answer) + '</div>'
+              : '') +
+          '</div>' +
+        '</section>' +
+      '</div>';
+  }
+
+  function renderSubjectiveList() {
+    const list = getFilteredSubjective();
+    const counts = {
+      all: SUBJECTIVE_QUESTIONS.length,
+      short: SUBJECTIVE_QUESTIONS.filter(function (q) { return q.type === 'short'; }).length,
+      case: SUBJECTIVE_QUESTIONS.filter(function (q) { return q.type === 'case'; }).length,
+      essay: SUBJECTIVE_QUESTIONS.filter(function (q) { return q.type === 'essay'; }).length
+    };
+    return '' +
+      '<div class="view subjective-view">' +
+        '<div class="page-head">' +
+          '<div>' +
+            '<div class="eyebrow">Subjective</div>' +
+            '<h1>主观题逐题背诵</h1>' +
+            '<p>共 ' + SUBJECTIVE_QUESTIONS.length + ' 道主观题，按题型筛选，一题一题背；答案默认隐藏。</p>' +
+          '</div>' +
+          '<div class="subjective-head-actions">' +
+            '<button type="button" class="btn btn-soft btn-sm" data-action="open-module" data-module="7">看 7.11 模板</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" data-nav="practice">返回刷题</button>' +
+          '</div>' +
+        '</div>' +
+        '<section class="section">' +
+          '<div class="chip-row">' +
+            renderFilterChip('all', '全部', counts.all) +
+            renderFilterChip('short', '简答题', counts.short) +
+            renderFilterChip('case', '案例分析题', counts.case) +
+            renderFilterChip('essay', '论述题', counts.essay) +
+          '</div>' +
+          (list.length
+            ? '<div class="subjective-list">' + list.map(function (q, idx) {
+                return '<article class="subjective-item">' +
+                  '<div class="subjective-item-head">' +
+                    '<span class="badge">' + esc(q.typeLabel || TYPE_LABEL[q.type] || '主观题') + '</span>' +
+                    '<span class="badge gray">' + esc(q.paperShortTitle || q.paperTitle || '') + '</span>' +
+                    '<span class="badge gold">' + formatScore(q.score) + ' 分</span>' +
+                  '</div>' +
+                  '<div class="subjective-item-stem">' + nl2br(subjectiveListTitle(q)) + '</div>' +
+                  '<div class="subjective-item-foot">' +
+                    '<span class="subjective-item-meta">第 ' + (idx + 1) + ' 题</span>' +
+                    '<button type="button" class="btn btn-soft btn-sm" data-action="subjective-open" data-id="' + esc(q.id) + '">开始背诵 ' + icon('arrow-right', 'icon-sm') + '</button>' +
+                  '</div>' +
+                '</article>';
+              }).join('') + '</div>'
+            : '<div class="empty">当前筛选没有题目</div>') +
+        '</section>' +
+      '</div>';
+  }
+
+  function renderSubjective() {
+    const list = getFilteredSubjective();
+    if (!list.length) return renderSubjectiveList();
+    if (state.subjectiveMode === 'card') {
+      const index = Math.max(0, Math.min(state.subjectiveIndex || 0, list.length - 1));
+      return renderSubjectiveCard(list[index], index, list);
+    }
+    return renderSubjectiveList();
+  }
+
+  /* ---------------------------------------------------------
      刷题首页
      --------------------------------------------------------- */
 
@@ -2000,6 +2183,11 @@
     const wrongObjective = wrongList.filter(function (item) { return isObjectiveType(item.question.type); });
     const bankCoverage = getBankCoverage();
     const realQuestions = getRealExamQuestions();
+    const subjectiveCounts = {
+      short: SUBJECTIVE_QUESTIONS.filter(function (q) { return q.type === 'short'; }).length,
+      case: SUBJECTIVE_QUESTIONS.filter(function (q) { return q.type === 'case'; }).length,
+      essay: SUBJECTIVE_QUESTIONS.filter(function (q) { return q.type === 'essay'; }).length
+    };
     const typeCounts = {
       judge: ALL_OBJECTIVE.filter(function (q) { return q.type === 'judge'; }).length,
       single: ALL_OBJECTIVE.filter(function (q) { return q.type === 'single'; }).length,
@@ -2012,7 +2200,7 @@
           '<div>' +
             '<div class="eyebrow">Practice</div>' +
             '<h1>刷题演练</h1>' +
-            '<p>共 ' + ALL_OBJECTIVE.length + ' 道客观题，来自 ' + PAPERS.length + ' 套卷、' + BANK_QUESTIONS.length + ' 道章节题与 ' + realQuestions.length + ' 道标注出处的各地真题</p>' +
+            '<p>共 ' + ALL_OBJECTIVE.length + ' 道客观题，来自 ' + PAPERS.length + ' 套卷、' + BANK_QUESTIONS.length + ' 道章节题与 ' + realQuestions.length + ' 道标注出处的各地真题；另含 ' + SUBJECTIVE_QUESTIONS.length + ' 道主观题可逐题背诵</p>' +
           '</div>' +
         '</div>' +
         '<section class="practice-banner">' +
@@ -2043,6 +2231,12 @@
               '<span class="start-title">各地真题</span>' +
               '<span class="start-desc">共 ' + realQuestions.length + ' 道，来自河南、江西、安徽、吉林、广东等地教师招聘/特岗考试公开考题整理；每题标注原文出处，随机 20 题。</span>' +
               '<span class="start-foot">开始真题练习 ' + icon('arrow-right', 'icon-sm') + '</span>' +
+            '</button>' +
+            '<button type="button" class="start-card tone-teal" data-action="subjective-list">' +
+              '<span class="start-icon">' + icon('edit') + '</span>' +
+              '<span class="start-title">主观题背诵</span>' +
+              '<span class="start-desc">共 ' + SUBJECTIVE_QUESTIONS.length + ' 道（简答 ' + subjectiveCounts.short + '、案例 ' + subjectiveCounts.case + '、论述 ' + subjectiveCounts.essay + '），一题一题背，先回忆再看评分要点。</span>' +
+              '<span class="start-foot">开始逐题背 ' + icon('arrow-right', 'icon-sm') + '</span>' +
             '</button>' +
             '<button type="button" class="start-card tone-blue" data-action="random-practice">' +
               '<span class="start-icon">' + icon('play') + '</span>' +
@@ -3588,6 +3782,25 @@
         break;
       case 'real-practice':
         startRealPractice();
+        break;
+      case 'subjective-list':
+        openSubjectiveList();
+        break;
+      case 'subjective-filter':
+        setSubjectiveFilter(el.dataset.filter);
+        break;
+      case 'subjective-open':
+        openSubjectiveQuestion(el.dataset.id);
+        break;
+      case 'subjective-toggle':
+        state.subjectiveRevealed = !state.subjectiveRevealed;
+        render();
+        break;
+      case 'subjective-prev':
+        moveSubjective(-1);
+        break;
+      case 'subjective-next':
+        moveSubjective(1);
         break;
       case 'random-review':
         startRandomReview();
